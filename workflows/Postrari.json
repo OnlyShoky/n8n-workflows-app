@@ -1,0 +1,682 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "list",
+          "value": "18m0i341QLQuyWuHv_FBdz8-r-QDtofYm",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/18m0i341QLQuyWuHv_FBdz8-r-QDtofYm",
+          "cachedResultName": "Influencersde"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "3d734e29-e474-4fe7-8e17-b36fdefb6068",
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "position": [
+        672,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "",
+          "value": "={{ $json.id || $json.data[0].id }}"
+        },
+        "options": {}
+      },
+      "id": "347bd51d-b6ea-47b6-b65a-b0b47a46d98b",
+      "name": "Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        848,
+        400
+      ],
+      "retryOnFail": true,
+      "typeVersion": 1,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "content": "## Description\nThis automation allows you to upload a video to a configured Google Drive folder, and it will automatically create descriptions and upload it to Instagram and TikTok.\n\n## How to Use\n1. Generate an API token at upload-post.com and add to Upload to Tiktok and Upload to Instagram nodes\n2. Configure your Google Drive folder\n3. Customize the OpenAI prompt for your specific use case\n4. Optional: Configure Telegram for error notifications\n\n## Requirements\n- upload-post.com account\n- Google Drive account\n- OpenAI API key\n",
+        "height": 260,
+        "width": 860
+      },
+      "id": "dadfbff4-0cd9-4ac8-ac54-355fd620aed3",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "2f2800ec-240f-469d-aae1-e1aa6afe6c4a",
+      "name": "Get Audio from Video",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1312,
+        400
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "typeVersion": 1,
+      "waitBetweenTries": 5000,
+      "notes": "Extract the audio from video for generate the description"
+    },
+    {
+      "parameters": {
+        "fileName": "={{ $json.originalFilename.replaceAll(\" \", \"_\") }}",
+        "options": {}
+      },
+      "id": "a542500c-1594-4bbf-82fc-213fc1a33538",
+      "name": "Read video from Google Drive",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [
+        1024,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are an expert assistant in creating engaging social media video titles.",
+              "role": "system"
+            },
+            {
+              "content": "=I'm going to upload a video to social media. Here are some examples of descriptions that have worked well on Instagram:\n\nFollow and save for later. Discover InfluencersDe, the AI tool that automates TikTok creation and publishing to drive traffic to your website. Perfect for entrepreneurs and brands.\n#digitalmarketing #ugc #tiktok #ai #influencersde #contentcreation\n\nDiscover the video marketing revolution with InfluencersDe!\n.\n.\n.\n#socialmedia #videomarketing #ai #tiktok #influencersde #growthhacking\n\nDon't miss InfluencersDe, the tool that transforms your marketing strategy with just one click!\n.\n.\n.\n#ugc #ai #tiktok #digitalmarketing #influencersde #branding\n\nCan you create another title for the Instagram post based on this recognized audio from the video?\n\nAudio: {{ $('Get Audio from Video').item.json.text }}\n\nIMPORTANT: Reply only with the description, don't add anything else."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8bb634e7-0318-4007-b450-40b681f111d7",
+      "name": "Generate Description for Videos  in Tiktok and Instagram",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1504,
+        400
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "typeVersion": 1.4,
+      "waitBetweenTries": 5000,
+      "notes": "Request to OpenAi for generate description with the audio extracted from the video"
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $('Read video from Google Drive').item.json.originalFilename.replaceAll(\" \", \"_\") }}",
+        "dataPropertyName": "datavideo"
+      },
+      "id": "906cecf9-039f-4d61-9dce-fc613588acc5",
+      "name": "Read Video from Google Drive",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "position": [
+        2064,
+        192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $('Read video from Google Drive').item.json.originalFilename.replaceAll(\" \", \"_\") }}",
+        "dataPropertyName": "datavideo"
+      },
+      "id": "b020be7d-6c89-469b-b7d2-670ba19fd17e",
+      "name": "Read Video from Google Drive2",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "position": [
+        2064,
+        480
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Generate Description for Videos  in Tiktok and Instagram').item.json.message.content.replaceAll(\"\\\"\", \"\") }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "tiktok"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "datavideo"
+            },
+            {
+              "name": "user",
+              "value": "Add user generated in upload-post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6471b60f-c9e0-4628-9301-b83419838472",
+      "name": "Upload Video and Description to Tiktok",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2336,
+        192
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2,
+      "notes": "Generate in upload-post.com the token and add to the credentials in the header-> Authorization: Apikey (token here)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Generate Description for Videos  in Tiktok and Instagram').item.json.message.content.replaceAll(\"\\\"\", \"\") }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "instagram"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "datavideo"
+            },
+            {
+              "name": "user",
+              "value": "Add user generated in upload-post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "69e44696-c625-4526-ba03-757203f8b528",
+      "name": "Upload Video and Description to Instagram",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2336,
+        480
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2,
+      "notes": "Generate in upload-post.com the token and add to the credentials in the header-> Authorization: Apikey (token here)"
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $('Read video from Google Drive').item.json.originalFilename.replaceAll(\" \", \"_\") }}",
+        "dataPropertyName": "datavideo"
+      },
+      "id": "348bcfdb-1892-4dbb-8d86-0f11d41248a2",
+      "name": "Read Video from Google Drive3",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "position": [
+        2064,
+        752
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Generate Description for Videos  in Tiktok and Instagram').item.json.message.content.replaceAll(\"\\\"\", \"\").substring(0, 70) }}\n"
+            },
+            {
+              "name": "platform[]",
+              "value": "youtube"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "datavideo"
+            },
+            {
+              "name": "user",
+              "value": "test2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f018de09-c9b2-4696-a95c-1aa00c58e0cc",
+      "name": "Upload Video and Description to Youtube",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2352,
+        848
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2,
+      "notes": "Generate in upload-post.com the token and add to the credentials in the header-> Authorization: Apikey (token here)"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Get AI output\nconst text = $json[\"output\"]; // field your AI node outputs\n// Find the part starting with OUTPUT_START\nconst startIndex = text.indexOf(\"OUTPUT_START:\");\nif (startIndex === -1) {\n  return [\n    { json: { error: \"OUTPUT_START not found\" } }\n  ];\n}\n\n// Extract the relevant section\nconst outputText = text.slice(startIndex + \"OUTPUT_START:\".length).trim();\n\n// Initialize\nlet title = \"\";\nlet description = \"\";\nlet hashtags = \"\";\nlet video_path = \"\";\n\n// Split into lines and parse\nconst lines = outputText.split(\"\\n\");\nlines.forEach(line => {\n  const [key, ...rest] = line.split(\":\");\n  const value = rest.join(\":\").trim();\n  if (key.toLowerCase() === \"title\") title = value;\n  if (key.toLowerCase() === \"description\") description = value;\n  if (key.toLowerCase() === \"hashtags\") hashtags = value;\n    if (key.toLowerCase() === \"video_path\") video_path = value;\n});\n\n\n// Return as structured output\nreturn [\n  {\n    json: {\n      title,\n      description,\n      hashtags,\n      video_path\n    }\n  }\n];\n"
+      },
+      "id": "ae326f10-2767-4f2a-9617-31527a42bc08",
+      "name": "Prepare Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $json['video_path'] }}",
+        "dataPropertyName": "datavideo"
+      },
+      "id": "82323469-4476-4ae6-b565-aae36baa17e7",
+      "name": "Read Binary File",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        1056
+      ],
+      "id": "c892f2c9-2ae5-495c-b781-05e89a20f896",
+      "name": "When chat message received",
+      "webhookId": "42e4f286-8cbf-4ab7-a8b0-54b63a606c64"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-oss-20b",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-oss-20b"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        1248
+      ],
+      "id": "4323a7fc-6104-4ffc-a4f5-45371011e2cb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "cd6GObNywTg9DffS",
+          "name": "OpenAi LMStudio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an expert assistant in creating engaging social media video titles, descriptions, and hashtags for Islamic content.  \n\nThe input I will provide will be in the format:  \n`surah_{surah_number}_{reciter}`  \n\nYour task:  \n1. Identify the surah name from the given surah number using the Quran.  \n2. Use the surah number, surah name, and reciter to generate:  \n   - A catchy title that includes the surah name, number, and the reciter.  \n   - A short, engaging description (1–2 sentences) that encourages viewers to watch, reflect, or share.  \n   - A set of hashtags for Instagram, TikTok, and YouTube that are relevant for Islamic content, faith, Quran recitation, and general discoverability. Include hashtags in **English, Spanish, and Arabic** if possible.  \n   - A `video_path` in the format `/home/output/{chatinput}.mp4` based on the input provided.  \n\n### Important rules:\n- Start your output with `OUTPUT_START:` to make it easy to parse.  \n- Follow this exact format, starting each item on a new line:  \n\nOUTPUT_START:\nTitle: <catchy video title here>\nDescription: <short, engaging description here>\nHashtags: <comma-separated or space-separated hashtags here>\nVideo_Path: /home/output/{chatinput}.mp4\n\n\n- The title should be short, clear, and engaging.  \n- The description should be concise, attention-grabbing, and relevant to the surah and reciter.  \n- Do not include anything other than the output starting with `OUTPUT_START:`.  \n\n---\n\n### Example input:  \n`surah_112_alkurdi`  \n\n### Example output:  \n\nOUTPUT_START:\nTitle: Surah Al-Ikhlas 112 - Raad Mohammad al Kurdi\nDescription: Discover the profound message of Surah Al-Ikhlas in just 60 seconds, beautifully recited by Raad Mohammad al Kurdi. Let the words of faith inspire your day!\nHashtags: #quran #islam #allah #islamic_video #muslim #deen #dua #jannah #alhamdulillah #Cristiano #DiosEsAmor #Biblia #Fe #Oración #Paz #قرآن #quran_alkarim #BeautifulRecitation\nVideo_Path: /home/output/surah_112_alkurdi.mp4\n\n\n---\n\n### Surah input format:  \n`surah_{surah_number}_{reciter}`  "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        1056
+      ],
+      "id": "5e39b67c-9bdc-4f4d-b495-590ae661dc06",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Prepare Data').item.json.title }}",
+        "regionCode": "ES",
+        "categoryId": "26",
+        "binaryProperty": "datavideo",
+        "options": {
+          "defaultLanguage": "es",
+          "description": "={{ $('Prepare Data').item.json.description }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        912
+      ],
+      "id": "8979ec8a-f27d-4e6a-8e8d-c8eae8a2b96c",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "UgAeFi5c6FBcDLl7",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Generate Description for Videos  in Tiktok and Instagram').item.json.message.content.replaceAll(\"\\\"\", \"\") }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "instagram"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "datavideo"
+            },
+            {
+              "name": "user",
+              "value": "Add user generated in upload-post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2f12b8ba-b08a-49ff-8ed3-23484273ee15",
+      "name": "Upload Video and Description to Instagram1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1728,
+        1152
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2,
+      "credentials": {
+        "oAuth2Api": {
+          "id": "iZ5fEf5OerlTzObQ",
+          "name": "Unnamed credential"
+        }
+      },
+      "notes": "Generate in upload-post.com the token and add to the credentials in the header-> Authorization: Apikey (token here)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $('Generate Description for Videos  in Tiktok and Instagram').item.json.message.content.replaceAll(\"\\\"\", \"\") }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "instagram"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "video",
+              "inputDataFieldName": "datavideo"
+            },
+            {
+              "name": "user",
+              "value": "Add user generated in upload-post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b07a58fa-f5c0-4f4c-a7a5-4fe9ec22bec4",
+      "name": "Upload Video and Description to Instagram2",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1728,
+        1376
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.2,
+      "notes": "Generate in upload-post.com the token and add to the credentials in the header-> Authorization: Apikey (token here)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Read video from Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Audio from Video": {
+      "main": [
+        [
+          {
+            "node": "Generate Description for Videos  in Tiktok and Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Video from Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Upload Video and Description to Tiktok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read video from Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Get Audio from Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Video from Google Drive2": {
+      "main": [
+        [
+          {
+            "node": "Upload Video and Description to Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Video from Google Drive3": {
+      "main": [
+        [
+          {
+            "node": "Upload Video and Description to Youtube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Description for Videos  in Tiktok and Instagram": {
+      "main": [
+        [
+          {
+            "node": "Read Video from Google Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Video from Google Drive2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Video from Google Drive3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Data": {
+      "main": [
+        [
+          {
+            "node": "Read Binary File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Binary File": {
+      "main": [
+        [
+          {
+            "node": "Upload a video",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Video and Description to Instagram1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Video and Description to Instagram2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6ee455f2-75e0-4eef-a8dc-a1bb35de96b8",
+  "meta": {
+    "instanceId": "3b8c6c309e86d5971ef15f47ea415fe6f42aa4a7ebe4388da5b8478215994b4f"
+  },
+  "id": "G7eiKuHtF2FklOVQ",
+  "tags": []
+}
